@@ -244,6 +244,7 @@ set(test_HEADERS
 		mock/TownFake.h
 		mock/TinyMapGameTest.h
 		mock/TinyH3MWriter.h
+		mock/InitiativeModuleGuard.h
 		mock/TinyH3MBuilder.h
 
 		quest/QuestTest.h
