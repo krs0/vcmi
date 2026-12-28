@@ -682,7 +682,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	};
 	const int statsCount = isInitiativeEnabled() ? 9 : 8;
 	for(int i = 0; i < statsCount; i++)
-		statIcons[i] = std::make_shared<CPicture>(ImagePath::builtin(iconNames[i]), 117, iconY[i]);
+		statIcons[i] = std::make_shared<CPicture>(ImagePath::builtin(iconNames[i]), 117, iconY.at(getStatRow(static_cast<EStat>(i))));
 
 	morale = std::make_shared<MoraleLuckBox>(true, Rect(Point(321, 32), Point(42, 42) ));
 	luck = std::make_shared<MoraleLuckBox>(false,  Rect(Point(375, 32), Point(42, 42) ));
@@ -815,7 +815,8 @@ ImagePath CStackWindow::MainSection::getBackgroundName(bool showExp, bool showAr
 void CStackWindow::MainSection::addStatLabel(EStat index, int64_t value1, int64_t value2)
 {
 	const auto title = statNames.at(static_cast<size_t>(index));
-	stats.push_back(std::make_shared<CLabel>(145, 32 + (int)index*19, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, title));
+	const int row = getStatRow(index);
+	stats.push_back(std::make_shared<CLabel>(145, 32 + row * 19, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, title));
 
 	const bool useRange = value1 != value2;
 
@@ -824,12 +825,24 @@ void CStackWindow::MainSection::addStatLabel(EStat index, int64_t value1, int64_
 	if(useRange)
 		value.replaceNumber(value2);
 
-	stats.push_back(std::make_shared<CLabel>(307, 48 + static_cast<int>(index) * 19, FONT_SMALL, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, value.toString(&GAME->translator())));
+	stats.push_back(std::make_shared<CLabel>(307, 48 + row * 19, FONT_SMALL, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, value.toString(&GAME->translator())));
 }
 
 void CStackWindow::MainSection::addStatLabel(EStat index, int64_t value)
 {
 	addStatLabel(index, value, value);
+}
+
+int CStackWindow::MainSection::getStatRow(EStat index)
+{
+	if(isInitiativeEnabled())
+	{
+		if(index == EStat::INITIATIVE)
+			return static_cast<int>(EStat::MANA);
+		if(index == EStat::MANA)
+			return static_cast<int>(EStat::INITIATIVE);
+	}
+	return static_cast<int>(index);
 }
 
 CStackWindow::CStackWindow(const CStack * stack, bool popup, EShortcut closeShortcut)
